@@ -1,0 +1,57 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "StreetBout/**"
+      - ".github/workflows/ios-unsigned-ipa.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: StreetBout
+        run: xcodegen
+
+      - name: Build (no code signing)
+        working-directory: StreetBout
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project StreetBout.xcodeproj \
+            -scheme StreetBout \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log
+
+      - name: Package IPA
+        working-directory: StreetBout
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/StreetBout.app Payload/
+          zip -qr StreetBout.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: StreetBout-unsigned-ipa
+          path: StreetBout/StreetBout.ipa
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: StreetBout/build.log

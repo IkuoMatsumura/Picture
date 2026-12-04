@@ -31,3 +31,13 @@ XcodeGenを使わない場合: Xcodeで「iOS > App（SwiftUI）」を新規作�
 ## 調整パラメータ（`GameScene` 先頭の static let）
 `reach`（届く距離）、`knockback`（押し込み量）、`walkSpeed`、`winsNeeded`。
 `Fighter` の `strikeStartup` / `punchTotal` でパンチの速さを変更。
+
+## Windowsのみの場合（GitHub Actions + Sideloadly）
+1. GitHub の **Actions** タブで `Build unsigned IPA` を実行（push でも自動実行）。
+2. 完了後、Artifacts から `StreetBout-unsigned-ipa` をダウンロードして zip を展開（`StreetBout.ipa`）。
+3. Windows に iTunes と iCloud（Apple公式サイト版）をインストールし、**Sideloadly**（公式サイト）を起動。
+4. iPhone を USB 接続し、`StreetBout.ipa` をドラッグ → Apple ID（無料）を入力 → Start。
+5. iPhone の 設定 > 一般 > VPNとデバイス管理 で開発元を「信頼」、必要なら 設定 > プライバシーとセキュリティ > デベロッパモード を ON。
+6. 署名は7日で失効するため、再度 Sideloadly でインストールし直す。
+
+ビルドが失敗した場合は Artifacts の `build-log` を確認（またはその内容を共有）。
